@@ -351,11 +351,11 @@ add('bunsenschnitt','Bunsenbrenner (Schnitt, Funktion)',G2,200,200,o=>{
  /* Gaskanal und Innenraum (unter den Metallteilen) */
  g+=`<path d="M-24,125L-28,150L-60,165L-90,180V195H90V180L60,165L28,150L24,125Z" fill="url(#${id})" stroke="${IN}" stroke-width="2" stroke-linejoin="round"/>`
   +`<rect x="60" y="156" width="52" height="26" fill="url(#${id})" stroke="${IN}" stroke-width="2"/><path d="M112,160H118V178H112ZM118,157H124V181H118ZM124,160H130V178H124Z" fill="#8e969e" stroke="${IN}" stroke-width="1.6" stroke-linejoin="round"/>`
-  +`<rect x="-5" y="110" width="10" height="66" fill="${gs?GAS:'#fff'}"/><rect x="-5" y="163" width="135" height="12" fill="${gs?GAS:'#fff'}"/><rect x="54" y="163" width="76" height="12" fill="${GAS}"/>`
+  +`<rect x="-5" y="110" width="10" height="66" fill="${gs?GAS:'#fff'}"/><rect x="-5" y="163" width="135" height="12" fill="${GAS}"/>`
   +`<path d="M-5,176V120M5,176V120M-5,175H130M5,163H130" stroke="${IN}" stroke-width="1.6" fill="none"/>`;
- /* Gashahn */
- g+=`<rect x="38" y="150" width="16" height="36" rx="2" fill="#c9a34a" stroke="${IN}" stroke-width="1.8"/>`+(gs?`<rect x="38" y="163" width="16" height="12" fill="${GAS}"/><path d="M38,163H54M38,175H54" stroke="${IN}" stroke-width="1.2"/>`:'')
-  +(gs?`<rect x="26" y="140" width="40" height="9" rx="4" fill="#d63a3a" stroke="${IN}" stroke-width="1.6"/>`:`<rect x="42" y="118" width="8" height="33" rx="3" fill="#d63a3a" stroke="${IN}" stroke-width="1.6"/><circle cx="46" cy="118" r="5.5" fill="#d63a3a" stroke="${IN}" stroke-width="1.6"/>`);
+ /* Gashahn: waagrecht von links eingedrehte Regulierschraube; geschlossen sitzt die Nadelspitze im Gaskanal */
+ const tip=gs?-34:3;
+ g+=`<path d="M-76,167.5H${tip-9}L${tip},170L${tip-9},172.5H-76Z" fill="#7c848c" stroke="${IN}" stroke-width="1.4" stroke-linejoin="round"/><rect x="-100" y="157" width="24" height="26" rx="4" fill="#c9a34a" stroke="${IN}" stroke-width="1.8"/><path d="M-94,159V181M-88,159V181M-82,159V181" stroke="${IN}" stroke-opacity=".6" stroke-width="1.2"/>`;
  /* Düse */
  g+=`<path d="M-9,126L-3,110H3L9,126Z" fill="#7c848c" stroke="${IN}" stroke-width="1.6" stroke-linejoin="round"/>`;
  /* Brennerrohr: Innenraum (Gas-Luft-Gemisch) und Wände, in der Wand Luftlöcher */
@@ -367,7 +367,6 @@ add('bunsenschnitt','Bunsenbrenner (Schnitt, Funktion)',G2,200,200,o=>{
  /* Rändelrad: gerändelter Stellring um das Brennerrohr, über den die Luftlöcher geöffnet/geschlossen werden */
  const knurl=(x,y0,y1)=>{let d='';for(let y=y0+3;y<y1-1;y+=3)d+=`M${x},${y}h${x<0?4.5:-4.5}`;return`<path d="${d}" stroke="${IN}" stroke-width="1" stroke-opacity=".7" fill="none"/>`};
  g+=[-1,1].map(sg=>{const x=sg<0?-30:18,xo=sg<0?-30:29,pc=(y0,y1)=>`<rect x="${x}" y="${y0}" width="12" height="${y1-y0}" rx="1.5" fill="#9aa2aa" stroke="${IN}" stroke-width="1.6"/>`+knurl(xo,y0,y1);return la?pc(30,44)+pc(60,75):pc(30,75)}).join('');
- g+=`<path d="M42,34A10,10 0 1 1 58,34" fill="none" stroke="${IN}" stroke-width="1.6" stroke-linecap="round"/><path d="M58,34L61,27M58,34L51,33" fill="none" stroke="${IN}" stroke-width="1.6" stroke-linecap="round"/>`;
  /* Luft- und Gasströme */
  if(la)g+=ar(-70,52,-20,52,AIR)+ar(70,52,20,52,AIR);
  if(gs){g+=ar(112,169,66,169,'#b58900')+ar(30,169,8,169,'#b58900')+ar(0,150,0,128,'#b58900');const c=la?AIR:'#b58900';g+=ar(0,96,0,76,c)+ar(0,10,0,-10,c)+ar(0,-45,0,-65,c)}
@@ -383,13 +382,13 @@ add('bunsenschnitt','Bunsenbrenner (Schnitt, Funktion)',G2,200,200,o=>{
    +T(-72,56,'Luftzufuhr (Luftlöcher)','end')+(la?'':'')
    +T(-34,104,'Gasdüse','end')+LL(-32,101,-6,114)
    +T(-96,214,'Brennerfuß','end')+LL(-92,209,-70,188)
-   +T(68,126,'Gashahn','start')+LL(66,124,56,146)
+   +T(-108,150,'Gashahn','end')+LL(-106,148,-96,160)
    +T(40,214,'Gaszufuhr (Schlauchanschluss)','start')+LL(118,210,118,181)
    +(lb==1&&gs?T(74,152,'Gas','start').replace('<text','<text fill="#8a6a00" '):'');
   if(gs&&la)g+=T(62,-195,'Oxidationszone (Flammensaum)','start')+LL(60,-199,19,-190)+T(62,-160,'heißeste Zone (ca. 1500 °C)','start')+LL(60,-164,7,-157)+T(62,-125,'Reduktionszone','start')+LL(60,-129,11,-118)+T(62,-92,'kalter Kern (ca. 300 °C)','start')+LL(60,-96,3,-96);
   if(gs&&!la)g+=T(62,-170,'leuchtende Zone (Rußteilchen glühen)','start')+LL(60,-174,18,-165)+T(62,-110,'dunkler Kern (unverbranntes Gas)','start')+LL(60,-114,6,-100)}
- return`<g transform="translate(-15 10)">${g}</g>`},
- {dimf:o=>[470,480],init:{gs:1,la:1,lb:1}});
+ return`<g transform="translate(16 10)">${g}</g>`},
+ {dimf:o=>[520,480],init:{gs:1,la:1,lb:1}});
 add('bunsen','Bunsenbrenner',G2,101,149,o=>`<g transform="translate(0 72.5) scale(.38)">${BDEF}${bflame(o)}${BURNER(airOf(o))}</g>`,{flame:1});
 /* Größe auf den Bunsenbrenner mit abgeflachter Flamme abgestimmt: Flamme ca. 103 hoch und 92 breit, Ring sitzt knapp darüber, Brennerfuß passt zwischen die Beine */
 add('dreifuss','Dreifuß',G2,136,116,o=>{const W=(o.bw||112)/2,H=(o.bh||112)/2;return`<path class="k" d="M${-W},${-H}H${W}M${-W+4},${-H}L${-W-10},${H}M${W-4},${-H}L${W+10},${H}"/>`},{dyn:1,bw0:112,bh0:112,pw:24,ph:4,wl:'Breite',hl:'Höhe'});
