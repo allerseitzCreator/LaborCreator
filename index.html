@@ -364,14 +364,14 @@ add('bunsenschnitt','Bunsenbrenner (Schnitt, Funktion)',G2,200,200,o=>{
  g+=`<rect x="-13" y="-80" width="26" height="206" fill="${gs?MIX:'#fff'}"/>`;
  if(gs){let d='';for(let i=0;i<34;i++){const x=-10+((i*37)%21),y=-70+((i*53)%170);d+=`M${x},${y}h.1`}g+=`<path d="${d}" stroke="${la?AIR:'#c79a00'}" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round" fill="none"/>`}
  const wall=(sg)=>{const x=sg<0?-18:13;return`<path d="M${x},-80V44M${x},60V112" fill="none"/>`};
- g+=[-1,1].map(sg=>{const x=sg<0?-18:13;return`<rect x="${x}" y="-80" width="5" height="124" fill="url(#${id})" stroke="${IN}" stroke-width="1.8"/><rect x="${x}" y="60" width="5" height="105" fill="url(#${id})" stroke="${IN}" stroke-width="1.8"/>`}).join('');
+ g+=[-1,1].map(sg=>{const x=sg<0?-18:13;return`<rect x="${x}" y="-80" width="5" height="149" fill="url(#${id})" stroke="${IN}" stroke-width="1.8"/><rect x="${x}" y="85" width="5" height="80" fill="url(#${id})" stroke="${IN}" stroke-width="1.8"/>`}).join('');
  /* Luftregulierhülse (außen); offen = Löcher fluchten */
  /* Rändelrad: gerändelter Stellring um das Brennerrohr, über den die Luftlöcher geöffnet/geschlossen werden */
  const knurl=(x,y0,y1)=>{let d='';for(let y=y0+3;y<y1-1;y+=3)d+=`M${x},${y}h${x<0?4.5:-4.5}`;return`<path d="${d}" stroke="${IN}" stroke-width="1" stroke-opacity=".7" fill="none"/>`};
- g+=[-1,1].map(sg=>{const x=sg<0?-30:18,xo=sg<0?-30:29,pc=(y0,y1)=>`<rect x="${x}" y="${y0}" width="12" height="${y1-y0}" rx="1.5" fill="#9aa2aa" stroke="${IN}" stroke-width="1.6"/>`+knurl(xo,y0,y1);return la?pc(30,44)+pc(60,75):pc(30,75)}).join('');
+ g+=[-1,1].map(sg=>{const x=sg<0?-30:18,xo=sg<0?-30:29,pc=(y0,y1)=>`<rect x="${x}" y="${y0}" width="12" height="${y1-y0}" rx="1.5" fill="#9aa2aa" stroke="${IN}" stroke-width="1.6"/>`+knurl(xo,y0,y1);return la?pc(55,69)+pc(85,100):pc(55,100)}).join('');
  /* Luft- und Gasströme */
- if(la)g+=ar(-70,52,-20,52,AIR)+ar(70,52,20,52,AIR);
- if(gs){g+=ar(112,209,66,209,'#b58900')+ar(30,209,8,209,'#b58900')+ar(0,196,0,152,'#b58900')+ar(0,138,0,116,'#b58900');const c=la?AIR:'#b58900';g+=ar(0,96,0,76,c)+ar(0,10,0,-10,c)+ar(0,-45,0,-65,c)}
+ if(la)g+=ar(-70,77,-20,77,AIR)+ar(70,77,20,77,AIR);
+ if(gs){g+=ar(112,209,66,209,'#b58900')+ar(30,209,8,209,'#b58900')+ar(0,196,0,152,'#b58900')+ar(0,138,0,116,'#b58900');const c=la?AIR:'#b58900';g+=ar(0,66,0,46,c)+ar(0,10,0,-10,c)+ar(0,-45,0,-65,c)}
  /* Flamme */
  if(gs){
   if(la){g+=`<path d="${cone(155,23,-80,5)}" fill="#cfd6ff" fill-opacity=".55" stroke="#8795e8" stroke-width="1.4" stroke-linejoin="round"/><path d="${cone(75,15,-80,3)}" fill="#59c6dc" fill-opacity=".92" stroke="#2c8fb0" stroke-width="1.2"/><path d="${cone(40,10,-80,2)}" fill="#2f45a8" fill-opacity=".9"/><ellipse cx="0" cy="-157" rx="6" ry="9" fill="#ffb23a" fill-opacity=".75"/>`}
@@ -380,8 +380,8 @@ add('bunsenschnitt','Bunsenbrenner (Schnitt, Funktion)',G2,200,200,o=>{
  if(lb<2){
   g+=T(-36,-70,'Brennerrohr (Kamin)','end')+LL(-34,-74,-19,-62)
    +T(-36,-4,'Gas-Luft-Gemisch','end')+LL(-34,-8,-6,-2)
-   +T(-36,22,'Rändelrad (Luftregulierung)','end')+LL(-34,19,-26,34)
-   +T(-72,56,'Luftzufuhr (Luftlöcher)','end')+(la?'':'')
+   +T(-36,47,'Rändelrad (Luftregulierung)','end')+LL(-34,44,-26,59)
+   +T(-72,81,'Luftzufuhr (Luftlöcher)','end')+(la?'':'')
    +T(-34,104,'Gasdüse','end')+LL(-32,101,-6,114)
    +T(-96,254,'Brennerfuß','end')+LL(-92,249,-70,228)
    +T(-58,150,'Gashahn','end')+LL(-56,147,-47,145)
