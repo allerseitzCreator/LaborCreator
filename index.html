@@ -1206,12 +1206,21 @@ add('she','Standardwasserstoffelektrode',G1,120,170,o=>{const T='M-54,-52H-14V68
  {init:{}});
 /* Wanne: Eisbad */
 const SHARD=(a,sd)=>{const r=rngS(sd*131),k=4+Math.floor(r()*3);let d='';for(let i=0;i<k;i++){const t=i/k*6.283+r()*.6,q=a*(.6+r()*.6);d+=(i?'L':'M')+f1(Math.cos(t)*q*1.2)+','+f1(Math.sin(t)*q)}return`<path d="${d}Z" fill="#e6f4fb" fill-opacity=".75" stroke="#6fa6c4" stroke-width="1.1" stroke-linejoin="round"/>`};
+/* tatsächliche Umrisspunkte eines Geräts (aus seiner Zeichnung abgetastet), lokale Koordinaten; Cache nach Markup */
+const PRB=new Map();
+function probePts(p){let bp='';try{UPO=p;bp=bodyP(p)}catch(e){}UPO=null;if(!bp)return null;if(PRB.has(bp))return PRB.get(bp);let pts=[];
+ try{const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('width','1');sv.setAttribute('height','1');sv.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none';sv.innerHTML=bp;document.body.appendChild(sv);
+  for(const el of sv.querySelectorAll('path,line,polyline,polygon,rect,circle,ellipse')){const st=(el.getAttribute('stroke')||'').toLowerCase();if(st=='transparent'||el.closest('defs,clipPath,mask,pattern,linearGradient'))continue;const fl=el.getAttribute('fill');if(fl&&fl.startsWith('url(')&&!el.getAttribute('class'))continue;
+   let L=0;try{L=el.getTotalLength()}catch(e){}if(!(L>0))continue;let M=null;try{M=el.getCTM()}catch(e){}const n=Math.min(400,Math.max(2,Math.ceil(L/1.5)));
+   for(let i=0;i<=n;i++){const q=el.getPointAtLength(L*i/n),x=M?M.a*q.x+M.c*q.y+M.e:q.x,y=M?M.b*q.x+M.d*q.y+M.f:q.y;if(isFinite(x)&&isFinite(y))pts.push([x,y])}}
+  sv.remove()}catch(e){pts=[]}
+ if(PRB.size>300)PRB.clear();PRB.set(bp,pts.length>3?pts:null);return PRB.get(bp)}
 const ICEBATH=o=>{const d=DM.wanne,R=PL(o,d),ly=o.ly||[{v:o.lv??.5}],tot=ly.reduce((s,l)=>s+(l.v||0),0);if(tot<=0)return'';const yT=levelSub(R,Math.min(1,tot)*CAP(o,d),SUBF(o,true)),W=(o.bw||140)/2,H=(o.bh||100)/2,r=rngS((o.sd||1)*977),cru=+o.eb==2,n=cru?Math.max(80,Math.round(W*(H-yT)/9)):Math.max(24,Math.round(W/1.5));
  const sc=o.s*(o.fx||1),sy=o.s*(o.fy||1),cr=Math.cos(o.r*Math.PI/180),sr=Math.sin(o.r*Math.PI/180),ob=[];
  for(const p of objs){if(p===o||p.t=='text'||(DM[p.t].tube&&!DM[p.t].adpoly)||DM[p.t].nohit||NOADAPT.has(p.t))continue;const dp=DM[p.t],ps=p.s*(p.fx||1),pt=p.s*(p.fy||1),c1=Math.cos(p.r*Math.PI/180),s1=Math.sin(p.r*Math.PI/180);
   const T=(x,y)=>{const lx=x*ps,l2=y*pt,dx=p.x+lx*c1-l2*s1-o.x,dy=p.y+lx*s1+l2*c1-o.y;return[(dx*cr+dy*sr)/sc,(-dx*sr+dy*cr)/sy]};
   let pl=null;try{pl=dp.tube?dp.adpoly(p):PL(p,dp)}catch(e){}
-  if(!(pl&&pl.length>2)&&!dp.tube){const[w,h]=dims(p);pl=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]]}
+  if(!(pl&&pl.length>2)&&!dp.tube){const pp=probePts(p);if(pp){const q=pp.map(v=>T(v[0],v[1])),m=2.5;ob.push((y0,y1)=>{let a=1e9,b=-1e9;for(const[x,y]of q)if(y>=y0&&y<=y1){if(x<a)a=x;if(x>b)b=x}return a<b?[a-m,b+m]:null});continue}const[w,h]=dims(p);pl=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]]}
   if(pl&&pl.length>2){const q=pl.map(v=>T(v[0],v[1])),m=3;ob.push((y0,y1)=>{let a=1e9,b=-1e9;const add=(x,y)=>{if(y>=y0&&y<=y1){a=Math.min(a,x);b=Math.max(b,x)}};for(let i=0;i<q.length;i++){const[x1,y1_]=q[i],[x2,y2]=q[(i+1)%q.length];add(x1,y1_);for(const yy of[y0,y1]){if((y1_-yy)*(y2-yy)<0){const t=(yy-y1_)/(y2-y1_);const xx=x1+(x2-x1)*t;a=Math.min(a,xx);b=Math.max(b,xx)}}}return a<b?[a-m,b+m]:null})}
   else{const[w,h]=dims(p);let x0=1e9,x1=-1e9,yy0=1e9,yy1=-1e9;for(const[u,v]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const[qx,qy]=T(u*w/2,v*h/2);x0=Math.min(x0,qx);x1=Math.max(x1,qx);yy0=Math.min(yy0,qy);yy1=Math.max(yy1,qy)}
    ob.push((y0,y1)=>y1>yy0&&y0<yy1?[x0,x1]:null)}}
